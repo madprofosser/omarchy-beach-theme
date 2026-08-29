@@ -1,0 +1,7 @@
+# Local-only
+.serena/
+backgrounds/
+
+# Stray render/staging artifacts
+*.orig
+*~
