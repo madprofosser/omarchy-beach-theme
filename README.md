@@ -22,7 +22,7 @@ QML alpha fills: actual compositor-side frosted glass.
 
 | Dependency | Why | Notes |
 |---|---|---|
-| Omarchy **≥ 4.0.1** | theme-shipped `themed/*.tpl` templates only render on theme switch since 4.0.1 | On **4.0.0**: manually copy `themed/hyprland.lua.tpl` (replace `{{ ... }}` placeholders with your `colors.toml` values) into `~/.config/omarchy/themed/` |
+| Omarchy **≥ 4.0.0** | any recent version works — but see the template note below | The glass config ships as `themed/hyprland.lua.tpl`. Theme-shipped `themed/` templates only render on **≥ 4.0.1**, and even then re-staging (e.g. the background switcher) can rewrite the generated `hyprland.lua`. The bulletproof route on **every** version: install the template as a *user* template — see Install. |
 | [hyprglass](https://github.com/hyprnux/hyprglass) | the actual glass effect | `sudo hyprpm add https://github.com/hyprnux/hyprglass && hyprpm enable hyprglass`, then reboot Hyprland |
 | [glass-bar-omarchy](https://github.com/Pmacdon15/glass-bar-omarchy) | bar glass + gradient bar background | Omarchy shell plugin; install per its README |
 | `Yaru-blue` icon theme | `icons.theme` references it | or edit `icons.theme` to any installed icon theme |
@@ -35,6 +35,25 @@ omarchy theme install https://github.com/madprofosser/omarchy-beach-theme
 
 …or via the Omarchy menu: **Install → Style → Theme**. Then select **beach** under
 **Style → Theme**.
+
+**Then install the glass template as a user template (recommended on every
+Omarchy version):**
+
+```bash
+mkdir -p ~/.config/omarchy/themed
+cp ~/.config/omarchy/themes/beach/themed/hyprland.lua.tpl ~/.config/omarchy/themed/
+```
+
+User templates render on **every** theme/background switch and always win over
+the built-in defaults, so the glass config survives re-staging. `{{ }}`
+placeholders are filled automatically from the theme's `colors.toml`.
+
+Verify the glass config is live:
+
+```bash
+hyprctl getoption plugin:hyprglass:layers:enabled   # → int: 1, set: true
+hyprctl getoption plugin:hyprglass:default_preset   # → str: beachglass, set: true
+```
 
 > ⚠️ Omarchy deliberately drops `.lua` files when installing themes from a repo.
 > That's fine here: the glass configuration is shipped as `themed/hyprland.lua.tpl`
@@ -59,6 +78,11 @@ omarchy theme install https://github.com/madprofosser/omarchy-beach-theme
 - A leftover `plugin:hyprglass` block in a user-level config silently overrides
   the theme. The theme guards everything with `if hl.plugin.hyprglass`, so it
   degrades gracefully to plain (non-glass) rendering when the plugin is absent.
+- **Re-staging overwrites the generated `hyprland.lua`.** Theme switches *and*
+  background-switcher runs re-stage the theme and let the template renderer
+  rewrite `hyprland.lua` — without the user-template install above you can wake
+  up to a dead glass effect after someone picked a new wallpaper. The
+  two-line verify command above tells you in a second whether glass is alive.
 
 ## Backgrounds
 
